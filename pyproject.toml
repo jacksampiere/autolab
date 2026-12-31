@@ -1,0 +1,25 @@
+# Repository-wide development tooling. This is not an installable package;
+# each project under libs/ and labs/ has its own pyproject.toml
+# and uv.lock.
+[project]
+name = "autolab-dev"
+version = "0.0.0"
+description = "Development tooling for the AutoLab monorepo"
+requires-python = ">=3.12, <3.13"
+
+[dependency-groups]
+dev = [
+  "ruff>=0.6.0",
+  "pre-commit>=3.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["libs/*/src", "labs/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

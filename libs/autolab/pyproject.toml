@@ -1,0 +1,19 @@
+[project]
+name = "autolab"
+version = "0.1.0"
+description = "Shared research infrastructure for AutoLab's labs"
+readme = "README.md"
+requires-python = ">=3.12, <3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
