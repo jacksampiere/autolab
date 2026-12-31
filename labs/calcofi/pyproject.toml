@@ -1,7 +1,7 @@
 [project]
-name = "first_lab"
+name = "calcofi"
 version = "0.1.0"
-description = "Placeholder for the first lab"
+description = "AutoLab investigation of the CalCOFI oceanographic record"
 readme = "README.md"
 requires-python = ">=3.12, <3.13"
 dependencies = []
