@@ -1,7 +1,6 @@
 # AutoLab
 
-A personal research initiative exploring whether autonomous AI agents can make
-meaningful scientific discoveries using publicly available datasets.
+Public scientific archives contain decades of observations collected to answer questions that represent only a fraction of what those data might reveal. AutoLab explores whether autonomous AI agents can uncover overlooked patterns, generate novel hypotheses, and advance our understanding of the systems those observations describe.
 
 ## Structure and boundaries
 
@@ -19,13 +18,9 @@ and labs must not depend on each other.
   deliberately not a uv workspace, so labs can use conflicting versions.
 - Run `uv add <package>` or `uv add --dev <package>` from the directory of the project
   that uses it. The root `pyproject.toml` is only for repository-wide tooling.
-- Labs that use `autolab` must pin a release tag (`autolab-vX.Y.Z`). Never commit a
-  path or editable dependency on it.
-- To test uncommitted `autolab` changes in a lab, run
-  `uv run --with-editable ../../libs/autolab <command>` from the lab's directory.
-- Record notable `autolab` changes under "Unreleased" in its `CHANGELOG.md`.
-- Follow `libs/autolab/README.md` to pin, upgrade, or release `autolab`. Release only
-  when asked, and never move or reuse a release tag.
+- Labs use `autolab` as an editable path dependency, so code changes in it
+  affect them all immediately.
+- After changing `autolab`'s dependencies, run `./scripts/each.sh uv lock`.
 - Commit lockfile changes. CI fails if any lockfile is out of date.
 
 ## Commands
@@ -50,5 +45,5 @@ and labs must not depend on each other.
 ## Design approach
 
 - Build what the current lab needs, inside that lab.
-- Move code to `autolab` only when a recurring need across labs is clear.
+- Move code to `autolab` only when a recurring need across labs is clear. Surface such opportunities proactively.
 - Avoid speculative abstractions, placeholder modules, and unneeded dependencies.
