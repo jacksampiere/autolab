@@ -1,8 +1,8 @@
 # Running the research agent
 
-For the person who starts and supervises investigations. The research agent never sees this page. Coding agents should not start or resume a run unless asked, because runs cost money.
+For the person who starts and supervises investigations. The research agent never sees this page. Coding agents should not start or resume a run unless asked.
 
-One Claude model works in a loop: it asks for a tool, the program runs it, and the result goes back to the model. This continues until the agent finishes or reaches a limit.
+One agent works in a loop: it asks for a tool, the program runs it, and the result goes back to the agent. This continues until it finishes or reaches a limit.
 
 ```text
 Host                                          Docker container
