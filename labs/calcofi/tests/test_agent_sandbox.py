@@ -82,6 +82,21 @@ def test_data_and_infrastructure_are_read_only(sandbox, command):
     assert "Read-only" in result.text or "Permission denied" in result.text
 
 
+def test_a_reviewed_finding_is_read_only(paths):
+    original, workspace = paths / "original", paths / "review"
+    original.mkdir()
+    workspace.mkdir()
+    (original / "report.md").write_text("claim")
+    name, image = f"autolab-test-{os.getpid()}-review", f"{IMAGE}:latest"
+    with Sandbox(
+        name, image, workspace, paths / "prepared", "1g", original=original
+    ) as sandbox:
+        assert sandbox.execute(["cat", "/original/report.md"]).text == "claim"
+        for command in ("echo x > /original/report.md", "touch /original/x"):
+            assert sandbox.execute(["bash", "-c", command]).code != 0
+    assert (original / "report.md").read_text() == "claim"
+
+
 def test_there_is_no_network(sandbox):
     code = "import socket; socket.create_connection(('1.1.1.1', 53), 3)"
     assert "unreachable" in sandbox.execute(["python", "-c", code]).text

@@ -4,8 +4,8 @@ An investigation of CalCOFI's long-running surveys of the California Current. Th
 surveys offer a view of how an ocean ecosystem changes across seasons, decades,
 locations, and depths. The specific research questions remain open.
 
-The data environment and the [research agent](docs/agent.md) are ready. No investigation
-has started.
+The data environment and the [research agent](docs/agent.md) are ready. No findings
+have been published yet.
 
 ## Set up
 

@@ -52,6 +52,15 @@ def build_image() -> str:
     return tag
 
 
+def image_digest(image: str) -> str:
+    """The exact contents of a local image, or "" if it is not there."""
+    return subprocess.run(
+        ["docker", "image", "inspect", "-f", "{{.Id}}", image],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
 class Sandbox:
     """One container: no network, no secrets, read-only data, a writable workspace."""
 
@@ -64,13 +73,16 @@ class Sandbox:
         memory: str = "4g",
         cpus: int = 8,
         read_only_workspace: bool = False,
+        original: Path | None = None,
     ):
+        """`original` is a directory to show, read-only, as /original."""
         self.name = name
         self._container: subprocess.Popen | None = None
         self._python: subprocess.Popen | None = None
         self._replies: queue.Queue = queue.Queue()
         self._pid = 0
         mode = ":ro" if read_only_workspace else ""
+        shown = ["--volume", f"{original.resolve()}:/original:ro"] if original else []
         self._command = [
             *("docker", "run", "--interactive", "--rm", "--init", "--name", name),
             *("--network", "none", "--read-only", "--cap-drop", "ALL"),
@@ -82,6 +94,7 @@ class Sandbox:
             *("--tmpfs", "/tmp:size=2g,mode=1777"),
             *("--volume", f"{prepared_data.resolve()}:/data/prepared:ro"),
             *("--volume", f"{workspace.resolve()}:/workspace{mode}"),
+            *shown,
             image,
             # Runs until its input closes, which happens however this process ends.
             "cat",
