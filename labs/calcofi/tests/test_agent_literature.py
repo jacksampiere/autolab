@@ -151,6 +151,24 @@ def test_a_doi_falls_back_to_the_next_open_copy(web):
     assert "blocked.org" in found.failures[0]
 
 
+def test_a_page_with_little_text_is_not_taken_for_the_paper(web):
+    pages, sources = web
+    work = {
+        "id": "https://openalex.org/W1",
+        "locations": [
+            {"is_oa": True, "landing_page_url": "https://publisher.org/1"},
+            {"is_oa": True, "landing_page_url": "https://archive.org/1"},
+        ],
+    }
+    stub = b"<title>Redirecting</title><script>" + b"x = 1; " * 2000 + b"</script>"
+    pages["https://api.openalex.org/works/doi:10.1234/abc"] = (200, {}, work)
+    pages["https://publisher.org/1"] = page("text/html", stub)
+    pages["https://archive.org/1"] = page("text/html", b"<p>" + b"plankton " * 1000)
+    found = sources.retrieve("10.1234/abc")
+    assert found.url == "https://archive.org/1"
+    assert "publisher.org" in found.failures[0]
+
+
 def test_a_closed_paper_gives_its_abstract(web):
     pages, sources = web
     work = {
@@ -175,6 +193,44 @@ def test_search_returns_references_and_counts_cost(web):
     (paper,) = sources.search_papers("sea", from_year=2000)
     assert (paper["title"], paper["doi"]) == ("T", "10.1/a")
     assert sources.openalex_usd == 0.001
+
+
+@pytest.mark.parametrize(
+    "options, parameter, filters",
+    [
+        ({}, "search.semantic", None),
+        ({"match": "words"}, "search", None),
+        ({"cites": "W1"}, "search", "cites:W1"),
+        (
+            {"from_year": 2010, "to_year": 2020},
+            "search.semantic",
+            "publication_year:>2009,publication_year:<2021",
+        ),
+    ],
+)
+def test_search_is_by_meaning_unless_it_needs_words(options, parameter, filters):
+    requests = []
+
+    def answer(request):
+        requests.append(request)
+        return httpx.Response(
+            200, json={"id": "https://openalex.org/W1", "results": []}
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(answer))
+    Literature("openalex-key", "tavily-key", client).search_papers("sea", **options)
+    sent = requests[-1].url.params
+    assert sent[parameter] == "sea"
+    assert ("search" in sent) != ("search.semantic" in sent)
+    assert sent.get("filter") == filters
+
+
+@pytest.mark.parametrize(
+    "options", [{"match": "x"}, {"match": "meaning", "cites": "W1"}]
+)
+def test_unsupported_searches_are_explained(web, options):
+    with pytest.raises(SourceError, match="match"):
+        web[1].search_papers("sea", **options)
 
 
 def test_errors_do_not_contain_keys(web):

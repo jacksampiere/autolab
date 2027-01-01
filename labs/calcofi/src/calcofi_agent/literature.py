@@ -12,6 +12,9 @@ import httpx
 
 MAX_BYTES = 40_000_000
 USER_AGENT = "autolab-research/0.1"
+# Publishers often answer with a redirect or sign-in page instead of the paper.
+MIN_PAPER_TEXT = 5_000
+NOT_TEXT = re.compile(r"<(script|style)\b.*?</\1\s*>|<!--.*?-->|<[^>]+>", re.I | re.S)
 
 # What a source may be. Anything else is treated as data, and needs approval.
 DOCUMENT_TYPES = {
@@ -81,16 +84,24 @@ class Literature:
         from_year: int | None = None,
         to_year: int | None = None,
         cites: str | None = None,
+        match: str | None = None,
         limit: int = 10,
     ) -> list[dict]:
+        """Search by "meaning" or "words". OpenAlex supports `cites` only by words."""
+        match = match or ("words" if cites else "meaning")
+        if match not in ("meaning", "words"):
+            raise SourceError('match must be "meaning" or "words"')
+        if cites and match == "meaning":
+            raise SourceError('cites can only be used with match "words"')
         filters = []
         if from_year:
-            filters.append(f"from_publication_date:{from_year}-01-01")
+            filters.append(f"publication_year:>{from_year - 1}")
         if to_year:
-            filters.append(f"to_publication_date:{to_year}-12-31")
+            filters.append(f"publication_year:<{to_year + 1}")
         if cites:
             filters.append(f"cites:{self._work(cites)['id'].rsplit('/', 1)[-1]}")
-        parameters = {"search": query, "per_page": max(1, min(limit, 25))}
+        search = "search.semantic" if match == "meaning" else "search"
+        parameters = {search: query, "per_page": max(1, min(limit, 25))}
         if filters:
             parameters["filter"] = ",".join(filters)
         return [_paper(work) for work in self._openalex("works", parameters)["results"]]
@@ -144,6 +155,8 @@ class Literature:
         for address in dict.fromkeys(filter(None, addresses)):
             try:
                 found = self._download(address)
+                if found.kind == "html" and _visible_length(found) < MIN_PAPER_TEXT:
+                    raise SourceError("Too little text to be the full paper")
             except SourceError as error:
                 failures.append(f"{address}: {error}")
                 continue
@@ -292,6 +305,11 @@ def _read(response: httpx.Response) -> bytes:
         if len(content) > MAX_BYTES:
             raise SourceError(f"Larger than {MAX_BYTES // 1_000_000} MB")
     return bytes(content)
+
+
+def _visible_length(page: Source) -> int:
+    text = NOT_TEXT.sub(" ", page.content.decode("utf-8", "replace"))
+    return len(" ".join(text.split()))
 
 
 def _doi(text: str) -> str:

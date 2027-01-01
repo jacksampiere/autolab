@@ -71,12 +71,18 @@ DEFINITIONS = [
     _tool(
         "search_literature",
         "Search scholarly works in OpenAlex. Returns bibliographic details and "
-        "abstracts. `cites` limits results to works citing a DOI or OpenAlex ID.",
+        "abstracts. `cites` limits results to works citing a DOI or OpenAlex ID, and "
+        "always searches by words.",
         {"query": _STRING},
         {
             "from_year": _INTEGER,
             "to_year": _INTEGER,
             "cites": _STRING,
+            "match": {
+                **_STRING,
+                "description": '"meaning" (default) finds related works however they '
+                'are worded. "words" finds works containing the query\'s words.',
+            },
             "limit": {**_INTEGER, "description": "At most 25. Default 10."},
         },
     ),
