@@ -1,0 +1,12 @@
+# A technical check of every tool. Not an investigation.
+prompt = "smoke.md"
+model = "claude-opus-5-6"
+effort = "high"
+
+max_cost_usd = 3.00
+max_minutes = 20
+max_model_calls = 50
+
+# Low, so that the check also exercises a summary of the conversation.
+compact_at_tokens = 30_000
+max_tool_seconds = 120

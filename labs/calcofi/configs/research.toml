@@ -1,0 +1,12 @@
+# An investigation. To continue a promising one past these limits, use `resume`.
+prompt = "research.md"
+model = "claude-opus-5-6"
+effort = "high"
+
+max_cost_usd = 10.00
+max_minutes = 120
+max_model_calls = 200
+
+# See src/calcofi_agent/config.py for all settings.
+compact_at_tokens = 150_000
+max_tool_seconds = 1200

@@ -20,7 +20,7 @@ local changes, and publishing a new version.
 
 | Lab | Status |
 |-----|--------|
-| [calcofi](labs/calcofi/) | Data environment ready |
+| [calcofi](labs/calcofi/) | Data environment and research agent ready |
 
 ## Setup
 

@@ -9,14 +9,45 @@ dependencies = [
     "pandas>=3.1.2",
 ]
 
+# agent: the host process that runs investigations.
+# research: what the research agent can import inside its container.
 [dependency-groups]
+agent = [
+    "anthropic>=2.25.0",
+    "httpx>=0.29.0",
+    "rich>=15.0.0",
+]
 dev = [
   "pytest>=8.0.0",
+]
+research = [
+    "beautifulsoup4>=4.15.0",
+    "cartopy>=0.26.0",
+    "gsw>=3.6.23",
+    "markdownify>=1.2.4",
+    "matplotlib>=3.11.2",
+    "netcdf4>=1.7.6",
+    "numpy>=2.6.0",
+    "pillow>=13.0.0",
+    "pyarrow>=27.0.0",
+    "pypdfium2>=5.16.1",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+    "statsmodels>=0.15.0",
+    "tabulate>=0.10.0",
+    "xarray>=2026.12.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.10.4,<0.11"]
 build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "agent"]
+
+[tool.uv.build-backend]
+module-name = ["calcofi", "calcofi_agent"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
