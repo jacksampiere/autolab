@@ -4,7 +4,7 @@ import pytest
 from fake_claude import FakeClaude, failure, reply, text, tool
 
 from calcofi_agent.config import Config
-from calcofi_agent.investigation import Investigation, State
+from calcofi_agent.investigation import Investigation, State, _shorten_notes
 from calcofi_agent.model import Claude, ToolResult
 from calcofi_agent.sandbox import SandboxError
 from calcofi_agent.trace import Trace, read_events
@@ -222,6 +222,14 @@ def test_compaction_keeps_notes_files_and_the_full_history(lab):
     (event,) = lab.events("compacted")
     assert event["summary"] == "summary"
     assert lab.events("model_request")[0]["new_messages"][0]["content"] == "Begin"
+
+
+def test_long_notes_keep_their_newest_entries():
+    notes = "first entry\n" + "x" * 50_000 + "\nnewest entry"
+    shown = _shorten_notes(notes)
+    assert shown.startswith("first entry") and shown.endswith("newest entry")
+    assert "not shown" in shown and len(shown) < 25_000
+    assert _shorten_notes("short") == "short"
 
 
 def test_pauses_for_a_person_and_resumes_with_the_reply(lab):

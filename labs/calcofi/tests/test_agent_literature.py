@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -83,11 +85,38 @@ def test_data_needs_approval(web, url, response):
         sources.retrieve(url)
 
 
-def test_rows_of_numbers_are_recognized_as_data():
-    rows = "\n".join(f"1995-04-{n % 30:02} {n}.5, 33.{n}, NaN" for n in range(300))
-    prose = "\n".join(f"In {n} the net was 71 cm wide and towed." for n in range(300))
-    assert looks_like_data(rows)
-    assert not looks_like_data(prose)
+MONTHS = " ".join(["-0.52"] * 12)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "\n".join(f"1995-04-{n % 30:02} {n}.5, 33.{n}, NaN" for n in range(300)),
+        "Monthly index\n" + "\n".join(f"{y} {MONTHS}" for y in range(1950, 2027)),
+        "\n".join(["Some words"] * 300 + [f"| {n} | {n}.5 |" for n in range(250)]),
+        json.dumps({"rows": [["1995-04-01", n, 33.1] for n in range(50)]}),
+        json.dumps([{"time": f"{y}-01", "value": 1.5} for y in range(1950, 2027)]),
+        json.dumps({"data": {f"{y}01": {"value": "0.5"} for y in range(1950, 2027)}}),
+        json.dumps({"time": list(range(99)), "index": [0.5] * 99}),
+    ],
+    ids=["rows", "index", "table in page", "lists", "records", "by date", "columns"],
+)
+def test_numeric_records_are_recognized_as_data(text):
+    assert looks_like_data(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "\n".join(f"In {n} the net was 71 cm wide and towed." for n in range(300)),
+        "\n".join(["A long explanation of methods."] * 60 + ["| 8 | 9 |"] * 40),
+        json.dumps({"variables": [{"name": f"v{n}", "unit": "m"} for n in range(90)]}),
+        json.dumps({"bbox": [-125, 30, -117, 38], "words": {"sea": [1, 5, 9]}}),
+    ],
+    ids=["prose", "small table", "metadata", "record"],
+)
+def test_documentation_is_not_mistaken_for_data(text):
+    assert not looks_like_data(text)
 
 
 @pytest.mark.parametrize(

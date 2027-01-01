@@ -30,6 +30,7 @@ RETRY_SECONDS = (5, 15, 45, 120, 300)
 MAX_IDLE_TURNS = 3
 MAX_FAILED_TURNS = 10
 NOTICE_SHARES = (0.5, 0.95)
+MAX_NOTES = 24_000
 
 
 @dataclass
@@ -286,8 +287,12 @@ class Investigation:
                 "be verified.",
                 is_error=True,
             )
+        supplied = (self.state.verification or {}).get("supplied_data", [])
         self.trace.record(
-            "verification_status", status=status, unverified_reason=unverified_reason
+            "verification_status",
+            status=status,
+            supplied_data=supplied,
+            unverified_reason=unverified_reason,
         )
         return ToolResult(f"Investigation finished. Verification status: {status}.")
 
@@ -347,8 +352,8 @@ class Investigation:
         """What the agent needs to pick up its work after a compaction."""
         try:
             files = self.tools.sandbox.manifest()
-            notes = self.tools.sandbox.execute(["head", "-c", "20000", "notes.md"])
-            notes_text = notes.output.decode("utf-8", "replace")
+            notes = self.tools.sandbox.execute(["cat", "notes.md"])
+            notes_text = _shorten_notes(notes.output.decode("utf-8", "replace"))
         except SandboxError:
             files, notes_text = {}, ""
         listing = [f"{path} ({item['bytes']:,} bytes)" for path, item in files.items()]
@@ -484,6 +489,18 @@ class Investigation:
         state.openalex_usd = self._services[0] + literature.openalex_usd
         state.tavily_credits = self._services[1] + literature.tavily_credits
         state.save(self._state_path)
+
+
+def _shorten_notes(text: str) -> str:
+    """Keep the start of long notes, and more of the end, which is newest."""
+    if len(text) <= MAX_NOTES:
+        return text
+    head, tail = text[: MAX_NOTES // 3], text[-MAX_NOTES * 2 // 3 :]
+    removed = len(text) - len(head) - len(tail)
+    return (
+        f"{head}\n\n[{removed:,} characters from the middle are not shown here. Read "
+        f"/workspace/notes.md for all of it.]\n\n{tail}"
+    )
 
 
 def _without_images(messages: list[dict]) -> list[dict]:

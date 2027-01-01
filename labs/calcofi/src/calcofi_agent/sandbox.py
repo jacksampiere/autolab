@@ -13,6 +13,7 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[2]
 IMAGE = "autolab-calcofi"
 MAX_OUTPUT = 20_000_000
+CODE = (".py", ".sh", ".sql", ".r", ".ipynb")
 
 
 class SandboxError(RuntimeError):
@@ -65,12 +66,13 @@ class Sandbox:
         read_only_workspace: bool = False,
     ):
         self.name = name
+        self._container: subprocess.Popen | None = None
         self._python: subprocess.Popen | None = None
         self._replies: queue.Queue = queue.Queue()
         self._pid = 0
         mode = ":ro" if read_only_workspace else ""
         self._command = [
-            *("docker", "run", "--detach", "--rm", "--init", "--name", name),
+            *("docker", "run", "--interactive", "--rm", "--init", "--name", name),
             *("--network", "none", "--read-only", "--cap-drop", "ALL"),
             *("--security-opt", "no-new-privileges", "--pids-limit", "512"),
             *("--memory", memory, "--memory-swap", memory, "--cpus", str(cpus)),
@@ -81,19 +83,36 @@ class Sandbox:
             *("--volume", f"{prepared_data.resolve()}:/data/prepared:ro"),
             *("--volume", f"{workspace.resolve()}:/workspace{mode}"),
             image,
+            # Runs until its input closes, which happens however this process ends.
+            "cat",
         ]
 
     def __enter__(self) -> "Sandbox":
         # A crash can leave the previous container of the same run behind.
         subprocess.run(["docker", "rm", "--force", self.name], capture_output=True)
-        started = subprocess.run(self._command, capture_output=True, text=True)
-        if started.returncode:
-            raise SandboxError(f"Could not start container: {started.stderr.strip()}")
+        self._container = subprocess.Popen(
+            self._command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            # Ctrl-C would otherwise stop the container before its files are saved.
+            start_new_session=True,
+        )
+        ready = ["docker", "exec", self.name, "true"]
+        deadline = time.monotonic() + 60
+        while subprocess.run(ready, capture_output=True).returncode:
+            if self._container.poll() is not None or time.monotonic() > deadline:
+                self._container.kill()
+                problem = self._container.stderr.read().decode("utf-8", "replace")
+                raise SandboxError(f"Could not start container: {problem.strip()}")
+            time.sleep(0.1)
         return self
 
     def __exit__(self, *_: object) -> None:
         self._stop_python()
         subprocess.run(["docker", "rm", "--force", self.name], capture_output=True)
+        self._container.stdin.close()
+        self._container.wait(30)
 
     def execute(
         self, command: list[str], stdin: bytes = b"", timeout: float = 60
@@ -272,6 +291,8 @@ def verify(
         "files": files,
         "outputs": outputs,
         "input_files": inputs,
+        # These were given to the analysis, so the check does not recompute them.
+        "supplied_data": [p for p in inputs if not p.lower().endswith(CODE)],
         "original_outputs": originals,
     }
     with fresh:

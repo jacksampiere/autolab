@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Callable
@@ -68,7 +69,12 @@ def main() -> None:
             "show": _show,
             "reproduce": _reproduce,
         }[arguments.command](arguments)
-    except (ValueError, FileNotFoundError, subprocess.CalledProcessError) as error:
+    except (
+        ValueError,
+        FileNotFoundError,
+        SandboxError,
+        subprocess.CalledProcessError,
+    ) as error:
         sys.exit(f"Error: {error}")
 
 
@@ -180,6 +186,7 @@ def _work(
         return input("Reply, or press Enter to pause the run: ").strip() or None
 
     trace = Trace(directory / "trace", list(keys.values()), monitor.show)
+    _stop_cleanly_on_signals()
     with _lock(directory), _awake():
         trace.record(
             "session_started",
@@ -249,6 +256,9 @@ def _reproduce(arguments: argparse.Namespace) -> None:
     last = done[-1]
     fresh = _verification_sandboxes(directory, record)()
     with _sandbox(directory, record, "reproduce", read_only=True) as source:
+        recorded = {**last["input_files"], **last["original_outputs"]}
+        current = source.manifest(list(recorded))
+        changed = [path for path in recorded if current.get(path) != recorded[path]]
         result = verify(
             source,
             fresh,
@@ -257,9 +267,13 @@ def _reproduce(arguments: argparse.Namespace) -> None:
             last["outputs"],
             record["config"]["max_tool_seconds"],
         )
-    shown = ("command", "outcome", "exit_code", "comparison", "seconds", "output")
-    print(json.dumps({key: result[key] for key in shown}, indent=2))
-    sys.exit(result["outcome"] != "reproduced")
+    shown = ("command", "outcome", "exit_code", "comparison", "supplied_data")
+    shown += ("seconds", "output")
+    summary = {key: result[key] for key in shown}
+    print(json.dumps({**summary, "changed_since_verification": changed}, indent=2))
+    if changed:
+        print("This is not what the agent verified: the files listed above changed.")
+    sys.exit(bool(changed) or result["outcome"] != "reproduced")
 
 
 def _sandbox(
@@ -345,6 +359,23 @@ def _confirm(skip: bool, config: Config, state: State) -> None:
     )
     if not skip and input("Start? [y/N] ").strip().lower() != "y":
         sys.exit("Not started.")
+
+
+def _stop_cleanly_on_signals() -> None:
+    """Treat a closed terminal or a request to terminate like Ctrl-C."""
+
+    def stop(number: int, _: object) -> None:
+        for name in (signal.SIGHUP, signal.SIGTERM):
+            signal.signal(name, signal.SIG_IGN)
+        if number == signal.SIGHUP:
+            # The terminal is gone, and printing to it would fail.
+            nowhere = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(nowhere, 1)
+            os.dup2(nowhere, 2)
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGHUP, stop)
+    signal.signal(signal.SIGTERM, stop)
 
 
 @contextmanager

@@ -89,7 +89,10 @@ class Monitor:
 
     def _verification(self, event: dict) -> None:
         good = event["outcome"] == "reproduced"
-        self._print("verification", event["outcome"], "green" if good else "notice")
+        text = event["outcome"]
+        if supplied := event.get("supplied_data"):
+            text += f", given data that was not recomputed: {', '.join(supplied)}"
+        self._print("verification", text, "green" if good else "notice")
 
     def _compacted(self, event: dict) -> None:
         before = event["context_tokens_before"] / 1000

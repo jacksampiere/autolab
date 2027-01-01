@@ -1,6 +1,7 @@
 """Literature search and retrieval. Runs on the host, which has the network access."""
 
 import ipaddress
+import json
 import re
 import socket
 import time
@@ -32,6 +33,8 @@ DATA_FILE = re.compile(
 # ERDDAP servers give the same dataset many formats. These ones only describe it.
 ERDDAP_DATA = re.compile(r"/erddap/(tabledap|griddap|files)/", re.IGNORECASE)
 ERDDAP_DESCRIPTION = re.compile(r"\.(html|das|dds|graph|help|info)$", re.IGNORECASE)
+# A number, date, or missing value, as it appears in a table.
+NUMBER = re.compile(r'"?[-+.]*\d[-+\d.:eE/TZ]*"?|nan|null|NA', re.IGNORECASE)
 DOI = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/\S+)$", re.I)
 
 
@@ -207,16 +210,46 @@ class Literature:
 
 
 def looks_like_data(text: str) -> bool:
-    """Whether text is mostly long runs of numeric rows, as in a data file."""
+    """Whether text is mainly rows of numbers, or holds very many of them."""
+    if text.lstrip()[:1] in ("{", "["):
+        try:
+            return _has_numeric_records(json.loads(text))
+        except (ValueError, RecursionError):
+            pass
     lines = [line for line in text.splitlines() if line.strip()]
-    if len(lines) < 200:
-        return False
-    numeric = 0
+    rows = 0
     for line in lines:
-        cells = [cell for cell in re.split(r"[\s,;|\t]+", line) if cell]
-        numbers = sum(bool(re.fullmatch(r"[-+\d.:eE/TZ\"]+", cell)) for cell in cells)
-        numeric += numbers >= 2 and numbers >= len(cells) / 2
-    return numeric >= 0.8 * len(lines)
+        cells = [cell for cell in re.split(r"[\s,;|]+", line) if cell]
+        rows += len(cells) >= 2 and _mostly_numbers(cells)
+    return rows >= 200 or (rows >= 30 and rows >= 0.8 * len(lines))
+
+
+def _mostly_numbers(values: list) -> bool:
+    numbers = [value for value in values if NUMBER.fullmatch(str(value))]
+    return bool(numbers) and len(numbers) >= len(values) / 2
+
+
+def _has_numeric_records(value: object) -> bool:
+    """Whether any list in a JSON document, or mapping by date, is mostly numbers."""
+    if isinstance(value, dict):
+        children = list(value.values())
+        records = list(value.items()) if _mostly_numbers(list(value)) else []
+    elif isinstance(value, list):
+        children = records = value
+    else:
+        return False
+    numeric = sum(_mostly_numbers(_leaves(record)) for record in records)
+    if numeric >= 30 and numeric >= 0.8 * len(records):
+        return True
+    return any(_has_numeric_records(child) for child in children)
+
+
+def _leaves(value: object) -> list:
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list | tuple):
+        return [leaf for item in value for leaf in _leaves(item)]
+    return [value]
 
 
 def _check_address(url: str) -> None:

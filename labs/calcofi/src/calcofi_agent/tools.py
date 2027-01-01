@@ -103,7 +103,9 @@ DEFINITIONS = [
         "Check that an analysis reproduces. Starts a fresh container with the data and "
         "only the listed `files` from /workspace, runs `command` there, and compares "
         "each of `outputs` with your copy, byte for byte. Outputs that differ are "
-        "placed in /workspace/reproduced for comparison.",
+        "placed in /workspace/reproduced for comparison. List code where possible: any "
+        "other file, such as a saved result, is reported as supplied data that was not "
+        "recomputed.",
         {"command": _STRING, "files": _PATHS, "outputs": _PATHS},
         {"timeout_seconds": _INTEGER},
     ),
@@ -271,7 +273,8 @@ class Tools:
             outputs,
             timeout_seconds,
         )
-        shown = ("outcome", "exit_code", "timed_out", "comparison", "seconds", "output")
+        shown = ("outcome", "exit_code", "timed_out", "comparison", "supplied_data")
+        shown += ("seconds", "output")
         return ToolResult(
             json.dumps({key: record[key] for key in shown}, indent=1),
             is_error=record["outcome"] == "failed",

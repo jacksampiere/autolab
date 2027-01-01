@@ -5,6 +5,8 @@ uv run python -m calcofi_agent build
 
 import os
 import subprocess
+import sys
+import time
 
 import pytest
 
@@ -191,6 +193,45 @@ def test_verification_uses_only_the_listed_files(sandbox, tools, script, outcome
         outputs=["out.txt"],
     )
     assert result.details["verification"]["outcome"] == outcome
+
+
+def test_verification_names_results_that_were_only_supplied(sandbox, tools):
+    sandbox.write("cached.csv", b"1")
+    sandbox.write("plot.py", b"open('p.txt', 'w').write(open('cached.csv').read())")
+    sandbox.execute(["python", "plot.py"])
+    result = call(
+        tools,
+        "verify_reproduction",
+        command="python plot.py",
+        files=["plot.py", "cached.csv"],
+        outputs=["p.txt"],
+    )
+    assert result.details["verification"]["supplied_data"] == ["cached.csv"]
+    assert "cached.csv" in result.text
+
+
+def test_the_container_ends_with_the_process_that_started_it(paths):
+    name = f"autolab-test-orphan-{os.getpid()}"
+    script = (
+        "import sys, time; from pathlib import Path\n"
+        "from calcofi_agent.sandbox import Sandbox\n"
+        "p = Path(sys.argv[2])\n"
+        "Sandbox(sys.argv[1], sys.argv[3], p, p, '1g').__enter__()\n"
+        "print('ready', flush=True); time.sleep(60)"
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", script, name, str(paths / "fresh"), f"{IMAGE}:latest"],
+        stdout=subprocess.PIPE,
+    )
+    assert process.stdout.readline() == b"ready\n"
+    process.kill()
+    process.wait()
+    for _ in range(50):
+        running = ["docker", "ps", "--quiet", "--filter", f"name={name}"]
+        if not subprocess.run(running, capture_output=True).stdout:
+            return
+        time.sleep(0.2)
+    pytest.fail("The container is still running")
 
 
 def test_helper_errors_are_short(sandbox):

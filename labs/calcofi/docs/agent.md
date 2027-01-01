@@ -1,4 +1,6 @@
-# The research agent
+# Running the research agent
+
+For the person who starts and supervises investigations. The research agent never sees this page. Coding agents should not start or resume a run unless asked, because runs cost money.
 
 One Claude model works in a loop: it asks for a tool, the program runs it, and the result goes back to the model. This continues until the agent finishes or reaches a limit.
 
@@ -33,11 +35,15 @@ uv run python -m calcofi_agent run configs/smoke.toml      # check every tool
 uv run python -m calcofi_agent run configs/research.toml   # investigate
 ```
 
-Each asks for confirmation before making paid calls. The terminal shows the agent's reasoning summaries, tool calls, errors, tokens, and cost. Press Ctrl-C to stop; the run can be continued.
+Each asks for confirmation before making paid calls. The terminal shows the agent's reasoning summaries, tool calls, errors, tokens, and cost.
+
+A run ends when the agent finishes, a limit is reached, or you press Ctrl-C. Closing the terminal stops it too. It can be continued in every case.
 
 | To change | Edit |
 |---|---|
-| Model, limits, size at which the conversation is summarized | [configs/](../configs/); all settings are in [config.py](../src/calcofi_agent/config.py) |
+| Budget: `max_cost_usd`, `max_minutes`, `max_model_calls` | The file in [configs/](../configs/) that you run |
+| `model`, `effort` | The same file. Models need a price in [model.py](../src/calcofi_agent/model.py) |
+| Other settings, such as `compact_at_tokens` | The same file; [config.py](../src/calcofi_agent/config.py) lists them all |
 | The scientific assignment | [prompts/research.md](../prompts/research.md) |
 | What the agent is told about its tools | [prompts/environment.md](../prompts/environment.md) |
 | Installed packages | `uv add --group research <package>` |
@@ -74,11 +80,13 @@ uv run python -m calcofi_agent show <run>        # replay the terminal output
 uv run python -m calcofi_agent reproduce <run>   # rerun the verified analysis
 ```
 
-`reproduce` uses the run's own image, and compares new outputs with the saved ones byte for byte. `reproduced` means the code gives the same output again. It says nothing about whether the science is right.
+`reproduce` uses the run's own image, and compares new outputs with the saved ones byte for byte. It also lists files that changed since the agent's check.
+
+`reproduced` means the code gives the same output again. Before relying on it, check that the outputs cover the report's main claims, and that `supplied_data` is empty: files listed there, such as saved results, were not recomputed. It says nothing about whether the science is right.
 
 Every session records the code revision and uncommitted changes, packages, data checksums, prompts, tools, and limits. Runs are not committed. Copy reviewed artifacts elsewhere in the lab to keep them.
 
-Workspace files were written by the agent. Before copying a workspace, check it for links with `find runs/<run>/workspace -type l`.
+Workspace files were written by the agent. Do not run its scripts directly on your computer; `reproduce` runs them in a container. Before copying a workspace, check it for links with `find runs/<run>/workspace -type l`. Traces and `sources/` hold full copies of papers, which you may not be allowed to publish.
 
 ## Costs and caching
 
@@ -88,7 +96,7 @@ Token counts are the provider's. Dollar amounts are estimates, from the prices i
 
 ## Limits of the design
 
-- **Datasets.** Data files, data service addresses, and pages made of numbers are refused. An agent could still copy a table out of a paper. The trace would show it.
+- **Datasets.** Data files, data service addresses, and pages made mainly of numbers are refused. An agent could still use a short table, or one in a paper. Review the `retrieve_source` calls in the trace.
 - **Full text.** Only open copies are available, and some sites refuse automated requests.
 - **Disk.** Single files are limited to 4 GB, but the workspace as a whole is not.
 - **Memory.** A verification starts a second container. Together they can use up to 8 GB.
