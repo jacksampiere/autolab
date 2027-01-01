@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!uv.lock
+!src/calcofi
+!docs/data.md
+!sandbox/session.py
+!sandbox/helper.py
+**/__pycache__
