@@ -4,6 +4,11 @@
 .claude/settings.local.json
 .claude/worktrees/
 
+# Private working notes
+CONTEXT.md
+IMPLEMENTATION_PROMPT.md
+/labs/*/docs/maintainers/
+
 # Research data and generated outputs
 # Commit selected artifacts and fixtures outside these directories.
 /labs/*/data/

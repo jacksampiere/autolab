@@ -18,9 +18,13 @@ and labs must not depend on each other.
   deliberately not a uv workspace, so labs can use conflicting versions.
 - Run `uv add <package>` or `uv add --dev <package>` from the directory of the project
   that uses it. The root `pyproject.toml` is only for repository-wide tooling.
-- Labs use `autolab` as an editable path dependency, so code changes in it
-  affect them all immediately.
-- After changing `autolab`'s dependencies, run `./scripts/each.sh uv lock`.
+- Labs that use `autolab` must pin a release tag (`autolab-vX.Y.Z`). Never commit a
+  path or editable dependency on it.
+- To test uncommitted `autolab` changes in a lab, run
+  `uv run --with-editable ../../libs/autolab <command>` from the lab's directory.
+- Record notable `autolab` changes under "Unreleased" in its `CHANGELOG.md`.
+- Follow `libs/autolab/README.md` to pin, upgrade, or release `autolab`. Release only
+  when asked, and never move or reuse a release tag.
 - Commit lockfile changes. CI fails if any lockfile is out of date.
 
 ## Commands

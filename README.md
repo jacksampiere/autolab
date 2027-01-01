@@ -20,7 +20,7 @@ local changes, and publishing a new version.
 
 | Lab | Status |
 |-----|--------|
-| [first_lab](labs/first_lab/) | Placeholder |
+| [calcofi](labs/calcofi/) | Data environment ready |
 
 ## Setup
 
@@ -43,7 +43,7 @@ From the repository root:
 | Format | `uv run ruff format .` |
 | Test all projects | `./scripts/each.sh uv run pytest` |
 
-From a project directory, such as `labs/first_lab/`:
+From a project directory, such as `labs/calcofi/`:
 
 | Task | Command |
 |------|---------|

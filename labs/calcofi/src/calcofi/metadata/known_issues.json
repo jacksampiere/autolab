@@ -1,0 +1,146 @@
+[
+  {
+    "id": "salinity-is-density-2021-05",
+    "status": "confirmed_error",
+    "datasets": {"bottle": 918},
+    "columns": ["Salnty"],
+    "where": "Cruise_ID = '2021-05-04-C-325S' AND Salnty IS NOT NULL",
+    "summary": "Salnty holds sigma-theta for the whole cruise, not salinity.",
+    "evidence": "Provider, 2026-11-01 (question log Q13). STheta for this cruise is unaffected."
+  },
+  {
+    "id": "impossible-bottle-values-2020-07",
+    "status": "confirmed_error",
+    "datasets": {"bottle": 2},
+    "columns": ["T_degC", "Salnty", "R_Sal"],
+    "where": "Btl_Cnt IN (891039, 891075)",
+    "summary": "Interpolated records with physically impossible temperature, salinity, and specific volume anomaly.",
+    "evidence": "Provider confirmed the salinities on 2026-11-01 (question log Q13). Temperature and R_Sal found by range check."
+  },
+  {
+    "id": "impossible-oxygen-2020-07",
+    "status": "confirmed_error",
+    "datasets": {"bottle": 1},
+    "columns": ["O2ml_L", "O2Sat", "Oxy_umol_kg", "R_Oxy_umol_kg"],
+    "where": "Btl_Cnt = 890616",
+    "summary": "Interpolated record with large negative oxygen values.",
+    "evidence": "Range check: concentrations cannot be negative. Listed as out of bounds in question log Q07."
+  },
+  {
+    "id": "impossible-density",
+    "status": "confirmed_error",
+    "datasets": {"bottle": 6},
+    "columns": ["STheta"],
+    "where": "STheta > 200",
+    "summary": "Extra-bottle records with sigma-theta above 200 kg/m3.",
+    "evidence": "Range check: seawater sigma-theta is far below 200. Listed as out of bounds in question log Q07."
+  },
+  {
+    "id": "inconsistent-derived-values",
+    "status": "suspect",
+    "datasets": {"bottle": 6},
+    "columns": ["STheta", "R_TEMP", "R_Sal", "R_DYNHT"],
+    "where": "Btl_Cnt IN (852222, 852223, 852224, 852225, 891040, 892560)",
+    "summary": "Reported or derived values that disagree with the record's own temperature and salinity, or were computed without a temperature.",
+    "evidence": "Range check by AutoLab, 2026-12-31. Not confirmed by the provider."
+  },
+  {
+    "id": "salinity-questioned-2020-07",
+    "status": "suspect",
+    "datasets": {"bottle": 2},
+    "columns": ["Salnty"],
+    "where": "Btl_Cnt IN (889874, 890872)",
+    "summary": "Surface salinity disagrees with the CTD at 2 m.",
+    "evidence": "Provider, 2026-11-03: treat as questionable (question log Q17)."
+  },
+  {
+    "id": "nitrate-1976-02",
+    "status": "suspect",
+    "datasets": {"bottle": 84},
+    "columns": ["NO3uM"],
+    "where": "Cruise_ID = '1976-02-16-C-31AX' AND NO3uM IS NOT NULL",
+    "summary": "The provider does not trust any nitrate from this cruise.",
+    "evidence": "Provider, 2026-11-01 (question log Q14)."
+  },
+  {
+    "id": "cast-24415-position",
+    "status": "confirmed_error",
+    "datasets": {"cast": 1, "bottle": 17},
+    "columns": ["*"],
+    "where": "Cst_Cnt = 24415",
+    "summary": "The cast is placed on land. Its position or station entry is wrong, and which one is unknown.",
+    "evidence": "Provider, 2026-11-01: suggests excluding the cast (question log Q15)."
+  },
+  {
+    "id": "salinity-code-above-9",
+    "status": "confirmed_error",
+    "datasets": {"bottle": 880},
+    "columns": ["S_qual"],
+    "where": "S_qual > 9",
+    "summary": "Impossible quality code caused by a spreadsheet error. The provider treats the code as blank.",
+    "evidence": "Provider, 2026-09-18 (question log Q01)."
+  },
+  {
+    "id": "chlorophyll-coded-missing",
+    "status": "suspect",
+    "datasets": {"bottle": 513},
+    "columns": ["ChlorA"],
+    "where": "Chlqua = 9 AND ChlorA IS NOT NULL",
+    "summary": "A chlorophyll value is present although its quality code means missing.",
+    "evidence": "Consistency check by AutoLab, 2026-12-31. Not confirmed by the provider."
+  },
+  {
+    "id": "ammonium-zero-unflagged",
+    "status": "caveat",
+    "datasets": {"bottle": 24579},
+    "columns": ["NH3uM"],
+    "where": "NH3uM = 0 AND NH3q IS NULL",
+    "summary": "A valid zero that means at or below detection. Code 4 marks such values only in later years, so the code alone does not identify them.",
+    "evidence": "Provider, 2026-09-28 (question log Q04)."
+  },
+  {
+    "id": "ammonium-2014",
+    "status": "suspect",
+    "datasets": {"bottle": 6244},
+    "columns": ["NH3uM"],
+    "where": "year(Date) = 2014 AND NH3uM IS NOT NULL",
+    "summary": "Far fewer zeros than in 2013 or 2015, so values below detection may have been reported differently.",
+    "evidence": "Open question to the provider (question log Q03)."
+  },
+  {
+    "id": "ship-2009-07",
+    "status": "confirmed_error",
+    "datasets": {"cast": 100},
+    "columns": ["Ship_Name", "Ship_Code"],
+    "where": "Cruise_ID = '2009-07-14-C-31M4'",
+    "summary": "The ship was McArthur II (33MH), not McArthur (31M4). Cruise_ID and Cast_ID embed the wrong code but still identify the cruise and cast.",
+    "evidence": "Provider, 2026-11-01 (question log Q19)."
+  },
+  {
+    "id": "ship-1983-04",
+    "status": "suspect",
+    "datasets": {"cast": 11},
+    "columns": ["Ship_Name"],
+    "where": "Cruise_ID = '1983-04-06-C-32WC'",
+    "summary": "Ship_Name says WESTWIND, but the ship code is that of RV Wecoma.",
+    "evidence": "Open question to the provider (question log Q21)."
+  },
+  {
+    "id": "bottom-depth-impossible",
+    "status": "confirmed_error",
+    "datasets": {"zooplankton": 253},
+    "columns": ["BottomDepth"],
+    "where": "BottomDepth > 11000",
+    "summary": "Bottom depth exceeds any ocean depth. Many values look like line and station numbers.",
+    "evidence": "Range check. Open question to SWFSC (ichthyoplankton question log Q35)."
+  },
+  {
+    "id": "small-exceeds-total-plankton",
+    "status": "suspect",
+    "datasets": {"zooplankton": 1},
+    "columns": ["SmallPlankton", "TotalPlankton"],
+    "where": "SmallPlankton > TotalPlankton",
+    "summary": "The small-plankton volume is larger than the total that includes it.",
+    "evidence": "Consistency check by AutoLab, 2026-12-31. Not confirmed by the provider."
+  }
+]

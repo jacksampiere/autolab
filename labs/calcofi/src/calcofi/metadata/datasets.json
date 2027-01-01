@@ -1,0 +1,20 @@
+{
+  "cast": {
+    "key": "Cst_Cnt",
+    "always_returned": ["Cst_Cnt"],
+    "observation_unit": "One hydrographic cast",
+    "description": "Cast time, position, weather, and integrated chlorophyll and productivity."
+  },
+  "bottle": {
+    "key": "Btl_Cnt",
+    "always_returned": ["Btl_Cnt", "Cst_Cnt", "RecInd"],
+    "observation_unit": "One bottle depth record on one cast",
+    "description": "Temperature, salinity, oxygen, nutrients, pigments, and 14C productivity by depth, with cruise, time, and position from the parent cast."
+  },
+  "zooplankton": {
+    "key": "NetId",
+    "always_returned": ["NetId", "TowId"],
+    "observation_unit": "One net on one tow",
+    "description": "Zooplankton displacement volume and sampling effort for every net, including nets with no volume."
+  }
+}

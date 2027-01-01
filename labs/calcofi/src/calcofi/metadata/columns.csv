@@ -1,0 +1,159 @@
+dataset,column,source,type,unit,accompanied_by,description
+cast,Cst_Cnt,Cast.csv: Cst_Cnt,INTEGER,,,Unique cast identifier; links bottle to cast
+cast,Cruise_ID,Cast.csv: Cruise_ID,VARCHAR,,,Cruise identifier [Year]-[Month]-[Day]-C-[Ship Code]
+cast,Cruise,Cast.csv: Cruise,VARCHAR,,,"Cruise year and month, YYYYMM"
+cast,Cruz_Sta,Cast.csv: Cruz_Sta,VARCHAR,,,Cruise Name and Station [Year][Month][Line][Station]
+cast,DbSta_ID,Cast.csv: DbSta_ID,VARCHAR,,,Line and Station
+cast,Cast_ID,Cast.csv: Cast_ID,VARCHAR,,,Provider composite cast identifier
+cast,Sta_ID,Cast.csv: Sta_ID,VARCHAR,,,Line and Station
+cast,Quarter,Cast.csv: Quarter,INTEGER,,,Quarter of the year
+cast,Sta_Code,Cast.csv: Sta_Code,VARCHAR,,,Station Designation (See Station_ID and 0-St_Code for codes)
+cast,Distance,Cast.csv: Distance,DOUBLE,nautical miles,,"Nautical miles from coast intercept, calculated from estimated latitude and longitude"
+cast,Date,Cast.csv: Date,DATE,,,Cast date
+cast,Year,Cast.csv: Year,INTEGER,,,Year
+cast,Month,Cast.csv: Month,INTEGER,,,Month
+cast,Julian_Date,Cast.csv: Julian_Date,INTEGER,,,"OA Date: days since December 30, 1899"
+cast,Julian_Day,Cast.csv: Julian_Day,INTEGER,,,Julian Day of the year
+cast,Time,Cast.csv: Time,VARCHAR,,,"Time the CTD reached terminal depth, UTC. Missing for 324 casts"
+cast,datetime_utc,derived: Date + Time,TIMESTAMP,UTC,,"Cast date and time. NULL when Time is missing, so filter on Date to keep those casts"
+cast,Lat_Dec,Cast.csv: Lat_Dec,DOUBLE,degrees_north,,Observed latitude
+cast,Lat_Deg,Cast.csv: Lat_Deg,INTEGER,,,Observed Latitude in degrees
+cast,Lat_Min,Cast.csv: Lat_Min,DOUBLE,,,Observed Latitude in minutes
+cast,Lat_Hem,Cast.csv: Lat_Hem,VARCHAR,,,Observed Latitude Hemisphere
+cast,Lon_Dec,Cast.csv: Lon_Dec,DOUBLE,degrees_east,,"Observed longitude, negative west"
+cast,Lon_Deg,Cast.csv: Lon_Deg,INTEGER,,,Observed Longitude in degrees
+cast,Lon_Min,Cast.csv: Lon_Min,DOUBLE,,,Observed Longitude in minutes
+cast,Lon_Hem,Cast.csv: Lon_Hem,VARCHAR,,,Observed Longitude Hemisphere
+cast,Rpt_Line,Cast.csv: Rpt_Line,DOUBLE,,,Reported Line Number
+cast,St_Line,Cast.csv: St_Line,DOUBLE,,,Nearest Standard Line
+cast,Ac_Line,Cast.csv: Ac_Line,DOUBLE,,,Calculated actual line from observed latitude and longitude
+cast,Rpt_Sta,Cast.csv: Rpt_Sta,DOUBLE,,,Reported Station Number
+cast,St_Station,Cast.csv: St_Station,DOUBLE,,,Nearest Standard Station Number
+cast,Ac_Sta,Cast.csv: Ac_Sta,DOUBLE,,,Calculated actual station from observed lat and long
+cast,Bottom_D,Cast.csv: Bottom_D,INTEGER,m,,Bottom depth in meters
+cast,Secchi,Cast.csv: Secchi,INTEGER,m,,Secchi disk depth in meters
+cast,ForelU,Cast.csv: ForelU,INTEGER,Forel-Ule,,Water color; Only used in CalCOFI dataset from 1988-10 through 1998-04
+cast,Ship_Name,Cast.csv: Ship_Name,VARCHAR,,,Ship's Name
+cast,Ship_Code,Cast.csv: Ship_Code,VARCHAR,,,Ship's NODC Code
+cast,Data_Type,Cast.csv: Data_Type,VARCHAR,,,"Cast type code: HY, CT, MX, PR, or 10. The provider files do not define the codes"
+cast,Order_Occ,Cast.csv: Order_Occ,INTEGER,,,Order station was occupied (within each cruise)
+cast,Event_Num,Cast.csv: Event_Num,INTEGER,,,"Event number; includes all research opperations within each cruise (e.g. nets, CTD)"
+cast,Cruz_Leg,Cast.csv: Cruz_Leg,INTEGER,,,"Leg of cruise, if multiple legs"
+cast,Orig_Sta_ID,Cast.csv: Orig_Sta_ID,VARCHAR,,,IEH Reported Station ID
+cast,Data_Or,Cast.csv: Data_Or,VARCHAR,,,Not described by the provider
+cast,Cruz_Num,Cast.csv: Cruz_Num,VARCHAR,,,Cruise Designation (Year Month)
+cast,IntChl,Cast.csv: IntChl,DOUBLE,mg chl/m2 per half light day,,Integrated chlorophyll over the cast. The provider gives the unit as per half light day
+cast,IntC14,Cast.csv: IntC14,DOUBLE,mg C/m2 per half light day,,Integrated primary productivity over the cast
+cast,Inc_Str,Cast.csv: Inc_Str,VARCHAR,,,Incubation Start Time (PST)
+cast,Inc_End,Cast.csv: Inc_End,VARCHAR,,,Incubation End Time (PST)
+cast,PST_LAN,Cast.csv: PST_LAN,VARCHAR,,,Time of Local Apparent Noon (PST)
+cast,Civil_T,Cast.csv: Civil_T,VARCHAR,,,Time of Civil Twilight (PST)
+cast,TimeZone,Cast.csv: TimeZone,DOUBLE,,,Time Zone
+cast,Wave_Dir,Cast.csv: Wave_Dir,INTEGER,10 degrees,,Wave direction in tens of degrees; 0 is true north
+cast,Wave_Ht,Cast.csv: Wave_Ht,INTEGER,feet,,Wave Height in feet
+cast,Wave_Prd,Cast.csv: Wave_Prd,INTEGER,s,,Wave Period in seconds
+cast,Wind_Dir,Cast.csv: Wind_Dir,INTEGER,10 degrees,,Wind direction in tens of degrees; 0 is true north
+cast,Wind_Spd,Cast.csv: Wind_Spd,INTEGER,knots,,Wind Speed in knots
+cast,Barometer,Cast.csv: Barometer,DOUBLE,millibars,,Millibars to the tenths
+cast,Dry_T,Cast.csv: Dry_T,DOUBLE,degC,,Dry Air Temperature from a Sling Psychrometer in degrees Celcius
+cast,Wet_T,Cast.csv: Wet_T,DOUBLE,degC,,Wet Air Temperature from a Sling Psychrometer in degrees Celcius
+cast,Wea,Cast.csv: Wea,INTEGER,,,"1 Digit Code from The World Meteorlogical Organization, Code source WMO 4501"
+cast,Cloud_Typ,Cast.csv: Cloud_Typ,INTEGER,,,"1 Digit Code from The World Meteorlogical Organization, Code source WMO 0500"
+cast,Cloud_Amt,Cast.csv: Cloud_Amt,INTEGER,,,"1 Digit Code from The World Meteorlogical Organization, Code source WMO 2700, in oktas"
+cast,Visibility,Cast.csv: Visibility,INTEGER,,,"1 Digit Code from The World Meteorlogical Organization, Code source WMO 4300"
+bottle,Cst_Cnt,Bottle.csv: Cst_Cnt,INTEGER,,,Unique cast identifier; links bottle to cast
+bottle,Btl_Cnt,Bottle.csv: Btl_Cnt,INTEGER,,,Unique bottle row identifier
+bottle,Sta_ID,Bottle.csv: Sta_ID,VARCHAR,,,Line and Station [Line] [Station]
+bottle,Depth_ID,Bottle.csv: Depth_ID,VARCHAR,,,Provider composite bottle identifier. Not unique: use Btl_Cnt
+bottle,Depthm,Bottle.csv: Depthm,INTEGER,m,P_qual,Bottle depth in meters
+bottle,T_degC,Bottle.csv: T_degC,DOUBLE,degC,T_qual,Water temperature in degrees Celsius
+bottle,Salnty,Bottle.csv: Salnty,DOUBLE,PSS-78,S_qual,Salinity (Practical Salinity Scale 1978)
+bottle,O2ml_L,Bottle.csv: O2ml_L,DOUBLE,mL/L,O_qual,Milliliters oxygen per liter of seawater
+bottle,STheta,Bottle.csv: STheta,DOUBLE,kg/m3,SThtaq,"Potential density anomaly (sigma-theta), from the provider's legacy software"
+bottle,O2Sat,Bottle.csv: O2Sat,DOUBLE,percent,O2Satq,Oxygen percent saturation
+bottle,Oxy_umol_kg,Bottle.csv: Oxy_µmol/Kg,DOUBLE,umol/kg,O_qual,Oxygen micromoles per kilogram seawater
+bottle,BtlNum,Bottle.csv: BtlNum,INTEGER,,,Niskin bottle sample was collected from
+bottle,RecInd,Bottle.csv: RecInd,INTEGER,,,"Record type. 3 observed; 4 undefined, not to be used; 5 CTD or STD value in place of the bottle value; 6 extra bottle, usually at a duplicate depth; 7 interpolated, usually to a standard depth"
+bottle,T_prec,Bottle.csv: T_prec,INTEGER,,,Precision of T_degC
+bottle,T_qual,Bottle.csv: T_qual,INTEGER,,,Quality code for T_degC
+bottle,S_prec,Bottle.csv: S_prec,INTEGER,,,Precision of Salnty
+bottle,S_qual,Bottle.csv: S_qual,INTEGER,,,Quality code for Salnty
+bottle,P_qual,Bottle.csv: P_qual,INTEGER,,,Quality code for Depthm
+bottle,O_qual,Bottle.csv: O_qual,INTEGER,,,Quality code for O2ml_L and Oxy_umol_kg
+bottle,SThtaq,Bottle.csv: SThtaq,INTEGER,,,Quality code for STheta
+bottle,O2Satq,Bottle.csv: O2Satq,INTEGER,,,Quality code for O2Sat
+bottle,ChlorA,Bottle.csv: ChlorA,DOUBLE,ug/L,Chlqua,"Chlorophyll-a, measured fluorometrically"
+bottle,Chlqua,Bottle.csv: Chlqua,INTEGER,,,Quality code for ChlorA
+bottle,Phaeop,Bottle.csv: Phaeop,DOUBLE,ug/L,Phaqua,"Phaeopigment, measured fluorometrically"
+bottle,Phaqua,Bottle.csv: Phaqua,INTEGER,,,Quality code for Phaeop
+bottle,PO4uM,Bottle.csv: PO4uM,DOUBLE,umol/L,PO4q,Phosphate
+bottle,PO4q,Bottle.csv: PO4q,INTEGER,,,Quality code for PO4uM
+bottle,SiO3uM,Bottle.csv: SiO3uM,DOUBLE,umol/L,SiO3qu,Silicate
+bottle,SiO3qu,Bottle.csv: SiO3qu,INTEGER,,,Quality code for SiO3uM
+bottle,NO2uM,Bottle.csv: NO2uM,DOUBLE,umol/L,NO2q,Nitrite
+bottle,NO2q,Bottle.csv: NO2q,INTEGER,,,Quality code for NO2uM
+bottle,NO3uM,Bottle.csv: NO3uM,DOUBLE,umol/L,NO3q,Nitrate
+bottle,NO3q,Bottle.csv: NO3q,INTEGER,,,Quality code for NO3uM
+bottle,NH3uM,Bottle.csv: NH3uM,DOUBLE,umol/L,NH3q,Ammonium. Zero means at or below detection. See the ammonium known issues
+bottle,NH3q,Bottle.csv: NH3q,INTEGER,,,Quality code for NH3uM
+bottle,C14As1,Bottle.csv: C14As1,DOUBLE,mg C/m3 per half light day,C14A1q,"14C assimilation, replicate 1"
+bottle,C14A1p,Bottle.csv: C14A1p,INTEGER,,,Precision of C14As1
+bottle,C14A1q,Bottle.csv: C14A1q,INTEGER,,,Quality code for C14As1
+bottle,C14As2,Bottle.csv: C14As2,DOUBLE,mg C/m3 per half light day,C14A2q,"14C assimilation, replicate 2"
+bottle,C14A2p,Bottle.csv: C14A2p,INTEGER,,,Precision of C14As2
+bottle,C14A2q,Bottle.csv: C14A2q,INTEGER,,,Quality code for C14As2
+bottle,DarkAs,Bottle.csv: DarkAs,DOUBLE,mg C/m3 per half light day,DarkAq,"14C assimilation, dark (control) bottle"
+bottle,DarkAp,Bottle.csv: DarkAp,INTEGER,,,Precision of DarkAs
+bottle,DarkAq,Bottle.csv: DarkAq,INTEGER,,,Quality code for DarkAs
+bottle,MeanAs,Bottle.csv: MeanAs,DOUBLE,mg C/m3 per half light day,MeanAq,Mean 14C assimilation of replicates 1 and 2
+bottle,MeanAp,Bottle.csv: MeanAp,INTEGER,,,Precision of MeanAs
+bottle,MeanAq,Bottle.csv: MeanAq,INTEGER,,,Quality code for MeanAs
+bottle,IncTim,Bottle.csv: IncTim,VARCHAR,,,Elapsed incubation time of the productivity experiment (h:mm:ss)
+bottle,LightP,Bottle.csv: LightP,DOUBLE,percent,,Light level of the productivity incubation tube
+bottle,R_Depth,Bottle.csv: R_Depth,INTEGER,m,,"Reported depth, from pressure, before quality control"
+bottle,R_TEMP,Bottle.csv: R_TEMP,DOUBLE,degC,,"Reported potential temperature, before quality control"
+bottle,R_Sal,Bottle.csv: R_Sal,DOUBLE,1e-8 m3/kg,,"Reported specific volume anomaly, before quality control. This is not salinity"
+bottle,R_DYNHT,Bottle.csv: R_DYNHT,DOUBLE,dynamic m,,Reported dynamic height
+bottle,R_Nuts,Bottle.csv: R_Nuts,DOUBLE,umol/L,,"Reported ammonium, before quality control"
+bottle,R_Oxy_umol_kg,Bottle.csv: R_Oxy_µmol/Kg,DOUBLE,umol/kg,,"Reported oxygen, before quality control"
+bottle,DIC1,Bottle.csv: DIC1,DOUBLE,umol/kg,DIC_quality_comment,"Dissolved inorganic carbon, replicate 1"
+bottle,DIC2,Bottle.csv: DIC2,DOUBLE,umol/kg,DIC_quality_comment,"Dissolved inorganic carbon, replicate 2"
+bottle,TA1,Bottle.csv: TA1,DOUBLE,umol/kg,,"Total alkalinity, replicate 1"
+bottle,TA2,Bottle.csv: TA2,DOUBLE,umol/kg,,"Total alkalinity, replicate 2"
+bottle,pH1,Bottle.csv: pH1,DOUBLE,pH,,"pH, replicate 1"
+bottle,pH2,Bottle.csv: pH2,DOUBLE,pH,,"pH, replicate 2"
+bottle,DIC_quality_comment,Bottle.csv: DIC Quality Comment,VARCHAR,,,Provider comment on the dissolved inorganic carbon values
+bottle,Cruise_ID,Cast.csv: Cruise_ID,VARCHAR,,,Cruise identifier [Year]-[Month]-[Day]-C-[Ship Code] (from the parent cast)
+bottle,Cruise,Cast.csv: Cruise,VARCHAR,,,"Cruise year and month, YYYYMM (from the parent cast)"
+bottle,Date,Cast.csv: Date,DATE,,,Cast date (from the parent cast)
+bottle,datetime_utc,derived: Date + Time,TIMESTAMP,UTC,,"Cast date and time. NULL when Time is missing, so filter on Date to keep those casts (from the parent cast)"
+bottle,Lat_Dec,Cast.csv: Lat_Dec,DOUBLE,degrees_north,,Observed latitude (from the parent cast)
+bottle,Lon_Dec,Cast.csv: Lon_Dec,DOUBLE,degrees_east,,"Observed longitude, negative west (from the parent cast)"
+bottle,Rpt_Line,Cast.csv: Rpt_Line,DOUBLE,,,Reported Line Number (from the parent cast)
+bottle,Rpt_Sta,Cast.csv: Rpt_Sta,DOUBLE,,,Reported Station Number (from the parent cast)
+bottle,Data_Type,Cast.csv: Data_Type,VARCHAR,,,"Cast type code: HY, CT, MX, PR, or 10. The provider files do not define the codes (from the parent cast)"
+zooplankton,NetId,Net.csv: NetId,VARCHAR,,,Unique net identifier
+zooplankton,TowId,Net.csv: TowId,VARCHAR,,,Tow identifier. A bongo or paired tow can have two nets
+zooplankton,StationId,Tow.csv: StationId,VARCHAR,,,Station visit identifier
+zooplankton,CruiseId,Station.csv: CruiseId,VARCHAR,,,Cruise and ship identifier
+zooplankton,Cruise,Cruise.csv: Cruise,VARCHAR,,,"Cruise year and month, YYYYMM"
+zooplankton,Ship,Cruise.csv: Ship,VARCHAR,,,Two-character ship code
+zooplankton,OrderOcc,Station.csv: OrderOcc,INTEGER,,,Order in which the station was occupied
+zooplankton,Line,Station.csv: Line,DOUBLE,,,CalCOFI line
+zooplankton,Station,Station.csv: Station,DOUBLE,,,CalCOFI station
+zooplankton,latitude,Station.csv: latidude,DOUBLE,degrees_north,,Station latitude (the source header is misspelled)
+zooplankton,longitude,Station.csv: longitude,DOUBLE,degrees_east,,"Station longitude, negative west"
+zooplankton,Arrival,Station.csv: Arrival,TIMESTAMP,UTC,,Arrival at station
+zooplankton,Departure,Station.csv: Departure,TIMESTAMP,UTC,,Departure from station
+zooplankton,BottomDepth,Station.csv: BottomDepth,INTEGER,m,,Bottom depth recorded at the station
+zooplankton,BucketTemp,Station.csv: BucketTemp,DOUBLE,degC,,Bucket temperature
+zooplankton,TowType,Tow.csv: TowType,VARCHAR,,,"C1 1 m ring net, oblique; CB bongo, oblique; CV vertical egg net; PV paired vertical egg nets; MT surface (manta) tow"
+zooplankton,TowNumber,Tow.csv: TowNumber,INTEGER,,,Tow number at the station visit
+zooplankton,TowStartTime,Tow.csv: TowStartTime,TIMESTAMP,UTC,,Tow start time
+zooplankton,NetSide,Net.csv: NetSide,VARCHAR,,,"S starboard, P port. NULL for vertical egg and surface tows"
+zooplankton,Shf,Net.csv: Shf,DOUBLE,,,Standard haul factor
+zooplankton,Vol,Net.csv: Vol,DOUBLE,m3,,Volume of water filtered
+zooplankton,PropSorted,Net.csv: PropSorted,DOUBLE,,,Proportion of the sample sorted
+zooplankton,SmallPlankton,Net.csv: SmallPlankton,DOUBLE,mL per tow,NetSide;TowType;Vol,Raw displacement volume of plankton with individual volumes under 5 mL. Not standardized by water volume
+zooplankton,TotalPlankton,Net.csv: TotalPlankton,DOUBLE,mL per tow,NetSide;TowType;Vol,Raw displacement volume of all zooplankton. Not standardized by water volume
+zooplankton,NetDepth,Net.csv: NetDepth,DOUBLE,m,,"Estimated net depth with all wire out, from wire length and angle. Not measured, and can exceed the sea floor"
