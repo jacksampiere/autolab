@@ -73,6 +73,11 @@ calcofi.query(
 New to the data? Start with [docs/data.md](docs/data.md). It explains what CalCOFI
 measures, how to read the tables, and what to watch for.
 
+## Run the research agent
+
+[docs/agent.md](docs/agent.md) explains how to run investigations, have a finding
+independently reviewed, and save the results.
+
 ## Test
 
 `uv run pytest` needs no network. Checks of the full data are skipped until it has been

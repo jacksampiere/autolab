@@ -8,6 +8,9 @@ Public scientific archives contain decades of observations collected to answer q
 - `libs/autolab/`: shared package for reusable research infrastructure
 - `scripts/`: repository development scripts
 
+This repository has the code: agents, prompts, and data tools. What the agents produce
+is kept in a separate private repository while it is being reviewed.
+
 Each lab and package is a separate Python project with its own
 `pyproject.toml`, `uv.lock`, and `.venv`, so labs can use different
 dependency versions. The root project holds only shared development tooling.
