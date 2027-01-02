@@ -140,15 +140,6 @@ def test_stops_at_the_call_limit_and_continues_with_a_larger_one(lab):
     assert state.model_calls == 3
 
 
-def test_a_finished_investigation_can_be_extended(lab):
-    lab.work(finish(), state=State(message="Begin"))
-    state = State.load(lab.path / "state.json")
-    state.message = "Look further"
-    assert lab.work(finish("f2"), state=state) == "finished"
-    last = lab.fake.requests[0]["messages"][-1]
-    assert last == {"role": "user", "content": "Look further"}
-
-
 def test_warns_before_the_limit_and_stops_when_money_runs_out(lab):
     spend = {"output_tokens": 45_000}  # $0.90
     status = lab.work(

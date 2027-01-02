@@ -1,4 +1,4 @@
-"""Command line: python -m calcofi_agent {build,run,resume,show,reproduce}"""
+"""Command line: python -m calcofi_agent {build,run,resume,show,reproduce,record}"""
 
 import argparse
 import fcntl
@@ -22,15 +22,30 @@ import anthropic
 from calcofi.catalog import data_dir
 from calcofi_agent.config import Config, load_config
 from calcofi_agent.console import Monitor
+from calcofi_agent.findings import (
+    TRACES,
+    copy_for_review,
+    load_stage,
+    save_stage,
+    save_trace,
+)
 from calcofi_agent.investigation import Investigation, State
 from calcofi_agent.literature import Literature
 from calcofi_agent.model import Claude
-from calcofi_agent.sandbox import LAB, Sandbox, SandboxError, build_image, verify
+from calcofi_agent.sandbox import (
+    LAB,
+    Sandbox,
+    SandboxError,
+    build_image,
+    image_digest,
+    verify,
+)
 from calcofi_agent.tools import DEFINITIONS, Tools
 from calcofi_agent.trace import Trace, read_events
 
 RUNS = LAB / "runs"
 KEYS = ("ANTHROPIC_API_KEY", "OPENALEX_API_KEY", "TAVILY_API_KEY")
+RESEARCH_DIR = "AUTOLAB_RESEARCH_DIR"
 
 
 def main() -> None:
@@ -40,6 +55,9 @@ def main() -> None:
 
     run = commands.add_parser("run", help="start an investigation")
     run.add_argument("config", type=Path, help="for example configs/smoke.toml")
+    run.add_argument(
+        "--original", metavar="FINDING/STAGE", help="the saved stage to review"
+    )
     run.add_argument("--yes", action="store_true", help="do not ask before starting")
 
     resume = commands.add_parser("resume", help="continue or extend an investigation")
@@ -59,6 +77,15 @@ def main() -> None:
         "reproduce", help="rerun the analysis that the agent last verified"
     )
     reproduce.add_argument("run")
+    record = commands.add_parser(
+        "record", help="save a run's trace and results outside this repository"
+    )
+    record.add_argument("run")
+    record.add_argument(
+        "--finding",
+        help="save the results as a stage of this finding, such as example-finding. "
+        "Without it, only the trace is saved",
+    )
 
     arguments = parser.parse_args()
     try:
@@ -68,6 +95,7 @@ def main() -> None:
             "resume": _resume,
             "show": _show,
             "reproduce": _reproduce,
+            "record": _record,
         }[arguments.command](arguments)
     except (
         ValueError,
@@ -79,16 +107,41 @@ def main() -> None:
 
 
 def load_keys() -> dict[str, str]:
-    """Read keys from the repository's .env, then from the environment."""
-    values = {name: os.environ.get(name, "") for name in KEYS}
+    values = _settings(KEYS)
+    if missing := [name for name, value in values.items() if not value]:
+        path = LAB.parents[1] / ".env"
+        raise ValueError(f"Missing in {path}: {', '.join(missing)}. See .env.example.")
+    return values
+
+
+def _settings(names: tuple[str, ...]) -> dict[str, str]:
+    """Read settings from the repository's .env, then from the environment."""
+    values = {name: os.environ.get(name, "") for name in names}
     path = LAB.parents[1] / ".env"
     for line in path.read_text().splitlines() if path.exists() else []:
         name, _, value = line.strip().removeprefix("export ").partition("=")
-        if name.strip() in KEYS and value.strip():
+        if name.strip() in names and value.strip():
             values[name.strip()] = value.strip().strip("\"'")
-    if missing := [name for name, value in values.items() if not value]:
-        raise ValueError(f"Missing in {path}: {', '.join(missing)}. See .env.example.")
     return values
+
+
+def _findings() -> Path:
+    """Where this lab's findings are kept."""
+    value = _settings((RESEARCH_DIR,))[RESEARCH_DIR]
+    if not value:
+        raise ValueError(
+            f"Set {RESEARCH_DIR} in .env to the directory for findings, such as a "
+            "clone of a private repository."
+        )
+    directory = Path(value).expanduser()
+    if not directory.is_absolute() or not directory.is_dir():
+        raise ValueError(f"{RESEARCH_DIR} is not an existing absolute path: {value}")
+    if directory.resolve().is_relative_to(LAB.parents[1]):
+        raise ValueError(
+            f"{RESEARCH_DIR} is inside this repository. Findings are kept apart from "
+            "it, so that they are not published by accident."
+        )
+    return directory / LAB.name
 
 
 def _build(_: argparse.Namespace) -> None:
@@ -99,9 +152,18 @@ def _build(_: argparse.Namespace) -> None:
 
 def _run(arguments: argparse.Namespace) -> None:
     config = load_config(arguments.config)
+    if config.review != bool(arguments.original):
+        needs = "needs" if config.review else "does not take"
+        raise ValueError(f"{arguments.config.name} {needs} --original")
     keys = load_keys()
     data = _data_manifest()
-    image = build_image()
+    stage = reviewed = None
+    if arguments.original:
+        stage = _findings() / arguments.original
+        reviewed = load_stage(stage)
+        image = _image_for_review(reviewed, data)
+    else:
+        image = build_image()
     environment = (LAB / "prompts" / "environment.md").read_text()
     task = (LAB / "prompts" / config.prompt).read_text()
     _confirm(arguments.yes, config, State())
@@ -110,6 +172,9 @@ def _run(arguments: argparse.Namespace) -> None:
     directory = RUNS / name
     for part in ("trace", "workspace", "verifications", "snapshots"):
         (directory / part).mkdir(parents=True)
+    original = None
+    if stage:
+        original = copy_for_review(stage, reviewed, directory / "original")
     # Everything that must stay the same when the run is continued.
     record = {
         "run": name,
@@ -120,6 +185,7 @@ def _run(arguments: argparse.Namespace) -> None:
         "tools": DEFINITIONS,
         "image": image,
         "data": data,
+        "original": original,
     }
     _write_json(directory / "run.json", record)
     start = (
@@ -127,6 +193,12 @@ def _run(arguments: argparse.Namespace) -> None:
         f"${config.max_cost_usd:.2f} of model use, {config.max_minutes:.0f} minutes, "
         f"and {config.max_model_calls} model calls."
     )
+    if reviewed and (command := reviewed["reproduction"].get("command")):
+        start += (
+            f" The original analysis was last checked by running `{command}`, from the "
+            "directory that is now /original. Outcome of that check: "
+            f"{reviewed['reproduction']['outcome']}."
+        )
     _work(directory, record, State(message=start), keys)
 
 
@@ -198,6 +270,7 @@ def _work(
             tools=record["tools"],
             environment=_environment(record["image"]),
             data=record["data"],
+            original=record.get("original"),
         )
         with _sandbox(directory, record, "main") as sandbox:
             investigation = Investigation(
@@ -276,6 +349,40 @@ def _reproduce(arguments: argparse.Namespace) -> None:
     sys.exit(bool(changed) or result["outcome"] != "reproduced")
 
 
+def _record(arguments: argparse.Namespace) -> None:
+    directory = _find(arguments.run)
+    findings = _findings()
+    saved = []
+    with _lock(directory):
+        if arguments.finding:
+            saved.append(save_stage(directory, findings / arguments.finding))
+        saved.append(save_trace(directory, findings / TRACES))
+    for path in saved:
+        size = sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+        print(f"Saved {path} ({size / 1e6:.1f} MB)")
+    print("Nothing was committed.")
+    if arguments.finding:
+        print(f"Update {findings / arguments.finding / 'README.md'} if needed.")
+
+
+def _image_for_review(reviewed: dict, data: dict) -> str:
+    """The image the original used, provided that the data are also the same."""
+    if reviewed["data"]["datasets"] != data["datasets"]:
+        raise ValueError("The prepared data differ from those the original run used")
+    session = reviewed["sessions"][-1]
+    if image_digest(session["image"]) != session["image_digest"]:
+        raise ValueError(
+            f"The original run's image, {session['image']}, is not on this computer. "
+            "Restore it from a backup with `docker load`."
+        )
+    return session["image"]
+
+
+def _original(directory: Path) -> Path | None:
+    path = directory / "original"
+    return path if path.exists() else None
+
+
 def _sandbox(
     directory: Path, record: dict, role: str, read_only: bool = False
 ) -> Sandbox:
@@ -287,6 +394,7 @@ def _sandbox(
         record["config"]["memory"],
         record["config"]["cpus"],
         read_only,
+        _original(directory),
     )
 
 
@@ -302,6 +410,7 @@ def _verification_sandboxes(directory: Path, record: dict) -> Callable[[], Sandb
             data_dir() / "prepared",
             record["config"]["memory"],
             record["config"]["cpus"],
+            original=_original(directory),
         )
 
     return create
@@ -321,7 +430,7 @@ def _environment(image: str) -> dict:
         "uncommitted_files": output("git", "status", "--porcelain", "."),
         "uncommitted_changes": output("git", "diff", "HEAD", "--", "."),
         "image": image,
-        "image_digest": output("docker", "image", "inspect", "-f", "{{.Id}}", image),
+        "image_digest": image_digest(image),
         "uv_lock_sha256": hashlib.sha256(lock).hexdigest(),
         "packages": output("docker", "run", "--rm", image, *_LIST_PACKAGES),
         "anthropic_sdk": version("anthropic"),

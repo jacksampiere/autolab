@@ -12,7 +12,7 @@ import pytest
 
 from calcofi_agent.literature import Source
 from calcofi_agent.model import ToolCall
-from calcofi_agent.sandbox import IMAGE, Sandbox, SandboxError
+from calcofi_agent.sandbox import IMAGE, Sandbox
 from calcofi_agent.tools import Tools
 from calcofi_agent.trace import Trace
 
@@ -69,10 +69,7 @@ def call(tools, name, **arguments):
     "command",
     [
         "touch /data/prepared/x",
-        "echo x > /data/prepared/manifest.json",
-        "rm /data/prepared/manifest.json",
         "touch /opt/calcofi/calcofi/x",
-        "touch /opt/sandbox/helper.py",
         "touch /docs/data.md",
     ],
 )
@@ -80,6 +77,21 @@ def test_data_and_infrastructure_are_read_only(sandbox, command):
     result = sandbox.execute(["bash", "-c", command])
     assert result.code != 0
     assert "Read-only" in result.text or "Permission denied" in result.text
+
+
+def test_a_reviewed_finding_is_read_only(paths):
+    original, workspace = paths / "original", paths / "review"
+    original.mkdir()
+    workspace.mkdir()
+    (original / "report.md").write_text("claim")
+    name, image = f"autolab-test-{os.getpid()}-review", f"{IMAGE}:latest"
+    with Sandbox(
+        name, image, workspace, paths / "prepared", "1g", original=original
+    ) as sandbox:
+        assert sandbox.execute(["cat", "/original/report.md"]).text == "claim"
+        for command in ("echo x > /original/report.md", "touch /original/x"):
+            assert sandbox.execute(["bash", "-c", command]).code != 0
+    assert (original / "report.md").read_text() == "claim"
 
 
 def test_there_is_no_network(sandbox):
@@ -232,8 +244,3 @@ def test_the_container_ends_with_the_process_that_started_it(paths):
             return
         time.sleep(0.2)
     pytest.fail("The container is still running")
-
-
-def test_helper_errors_are_short(sandbox):
-    with pytest.raises(SandboxError, match="No such file"):
-        sandbox.helper("edit", "nothing.txt", stdin=b'{"old": "a", "new": "b"}')

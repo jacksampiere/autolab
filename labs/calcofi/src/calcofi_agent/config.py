@@ -30,6 +30,9 @@ class Config:
     memory: str = "4g"
     cpus: int = 8
 
+    # Whether the run reviews a saved finding, which the agent sees in /original.
+    review: bool = False
+
     def __post_init__(self) -> None:
         for name in ("max_cost_usd", "max_minutes", "max_model_calls"):
             if getattr(self, name) <= 0:
