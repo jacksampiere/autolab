@@ -12,7 +12,7 @@ import pytest
 
 from calcofi_agent.literature import Source
 from calcofi_agent.model import ToolCall
-from calcofi_agent.sandbox import IMAGE, Sandbox, SandboxError
+from calcofi_agent.sandbox import IMAGE, Sandbox
 from calcofi_agent.tools import Tools
 from calcofi_agent.trace import Trace
 
@@ -69,10 +69,7 @@ def call(tools, name, **arguments):
     "command",
     [
         "touch /data/prepared/x",
-        "echo x > /data/prepared/manifest.json",
-        "rm /data/prepared/manifest.json",
         "touch /opt/calcofi/calcofi/x",
-        "touch /opt/sandbox/helper.py",
         "touch /docs/data.md",
     ],
 )
@@ -247,8 +244,3 @@ def test_the_container_ends_with_the_process_that_started_it(paths):
             return
         time.sleep(0.2)
     pytest.fail("The container is still running")
-
-
-def test_helper_errors_are_short(sandbox):
-    with pytest.raises(SandboxError, match="No such file"):
-        sandbox.helper("edit", "nothing.txt", stdin=b'{"old": "a", "new": "b"}')

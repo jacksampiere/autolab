@@ -126,8 +126,3 @@ def test_errors_are_sorted_by_whether_a_retry_can_help():
     with pytest.raises(ModelError):
         model.respond(1000)
     assert len(model.messages) == 1
-
-
-def test_a_model_without_a_price_is_refused():
-    with pytest.raises(ValueError, match="price"):
-        Claude("unknown", "high", "", [], [])

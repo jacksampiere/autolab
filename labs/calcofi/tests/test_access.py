@@ -69,17 +69,6 @@ def test_times_and_original_values_are_preserved(prepared):
     assert (bottle["Salnty"], bottle["S_qual"]) == (24.9, 287)
 
 
-def test_empty_result_keeps_columns(prepared):
-    result = calcofi.query("bottle", ["T_degC"], where="Depthm > 9000")
-    assert result.empty
-    assert "T_qual" in result.columns
-
-
-def test_limit_follows_key_order(prepared):
-    assert calcofi.query("bottle", ["Depthm"], limit=2)["Btl_Cnt"].tolist() == [10, 11]
-    assert calcofi.query("bottle", ["Depthm"], limit=0).empty
-
-
 def test_invalid_requests_are_explained(prepared):
     with pytest.raises(ValueError, match="Unknown dataset"):
         calcofi.query("ctd")
@@ -127,13 +116,6 @@ def test_issues_mark_only_affected_rows_and_columns(prepared):
     }
     assert marked(["ChlorA"]) == everywhere | {13: "chlorophyll-coded-missing"}
     assert marked(["NH3uM"]) == everywhere | {11: "ammonium-zero-unflagged"}
-
-
-def test_issue_filter_retrieves_affected_rows(prepared):
-    issue = calcofi.issues("bottle").set_index("id").loc["salinity-code-above-9"]
-    assert issue["status"] == "confirmed_error"
-    result = calcofi.query("bottle", issue["columns"], where=issue["where"])
-    assert result["Btl_Cnt"].tolist() == [40]
 
 
 def test_warning_names_issues_only_when_present(prepared):

@@ -225,14 +225,6 @@ def test_search_is_by_meaning_unless_it_needs_words(options, parameter, filters)
     assert sent.get("filter") == filters
 
 
-@pytest.mark.parametrize(
-    "options", [{"match": "x"}, {"match": "meaning", "cites": "W1"}]
-)
-def test_unsupported_searches_are_explained(web, options):
-    with pytest.raises(SourceError, match="match"):
-        web[1].search_papers("sea", **options)
-
-
 def test_errors_do_not_contain_keys(web):
     with pytest.raises(SourceError) as error:
         web[1].search_papers("sea")

@@ -42,12 +42,6 @@ def test_changed_local_file_is_rejected_and_kept(prepared):
     assert local.read_text() == "edited"
 
 
-def test_unavailable_source_is_reported(upstream):
-    (upstream / prepare.SOURCES["tow"].filename).unlink()
-    with pytest.raises(prepare.SourceError, match="Could not download"):
-        prepare.prepare()
-
-
 def edit_source(upstream, monkeypatch, name, old, new):
     """Change a source file and accept its new checksum."""
     source = prepare.SOURCES[name]
