@@ -45,6 +45,17 @@ and labs must not depend on each other.
 - Tests live in each project's `tests/` and mirror its source structure.
 - Downloaded data goes in a lab's `data/` and generated outputs in its
   `runs/`. Both are ignored by Git; commit selected artifacts elsewhere in the project.
+- Keep docs short enough to read in full. Lead with commands, and state each fact in
+  one place.
+
+## Research runs and findings
+
+- Do not start or resume agent runs unless asked. They cost money.
+- Do not edit or delete anything in a lab's `runs/`.
+- Keep unpublished findings out of code, docs, tests, commit
+  messages, branch names, and pull requests.
+- Saved findings name the commits that produced them. Merge pull requests with a merge
+  commit. Never squash, rebase, or force-push commits that have been pushed.
 
 ## Design approach
 
